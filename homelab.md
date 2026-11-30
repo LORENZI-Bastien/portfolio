@@ -5,21 +5,22 @@ Une tâche planifiée le relit chaque jour à 5 h et met à jour les deux si que
 
 **Règles :** rien de sensible ici (pas d'IP, de nom de domaine, de nom de machine, de compte, d'identifiant ni de nombre d'entrées). Ce fichier n'est pas servi par le site (`_redirects`).
 
-*Dernière mise à jour : 10 novembre 2026*
+*Dernière mise à jour : 30 novembre 2026*
 
 ## En bref
-Homelab sobre en énergie : tout tourne sur un Raspberry Pi 5 allumé 24 h/24, en conteneurs Docker. Accès à distance uniquement par Tailscale, aucun port ouvert sur la box, tous les services en HTTPS.
+Homelab sobre en énergie : tous les services tournent sur un Raspberry Pi 5 allumé 24 h/24, en conteneurs Docker. Une tour éteinte la plupart du temps sert de stockage et de sauvegarde, réveillée par le Pi via Wake-on-LAN. Accès à distance uniquement par Tailscale, aucun port ouvert sur la box, tous les services en HTTPS.
 
 ## Évolution de l'architecture
 - **Au départ :** une tour Windows de récupération (Docker sous WSL2, GPU) faisait tourner 14 conteneurs, dont une IA locale.
 - **7 novembre 2026 :** le Pi devient le serveur 24 h/24, la tour ne devait plus être réveillée que pour l'IA et les tâches lourdes.
 - **9 novembre 2026 :** l'IA locale est abandonnée et tous les services tournent sur le Pi. Les services de la tour sont arrêtés (rien n'a été supprimé), et la tour sera vendue une fois les disques déplacés.
+- **30 novembre 2026 :** la tour est finalement gardée comme machine de stockage et de sauvegarde. Plus aucun service homelab dessus (Docker, WSL et l'IA locale désinstallés, environ 76 Go libérés sur le SSD, RAM au repos divisée par deux). Le Pi la rallume à distance par Wake-on-LAN.
 
 ## Machines
 | Machine | Matériel | Système | Rôle |
 |---|---|---|---|
 | Raspberry Pi 5 | 8 Go, SSD NVMe 256 Go | Raspberry Pi OS 64 bits, Docker | Serveur unique, allumé 24 h/24 |
-| Tour (en retrait) | Ryzen 5 1600, 16 Go, GTX 1660 Super 6 Go | Windows 10, WSL2, Docker Desktop | Services arrêtés, garde encore les disques de données en attendant le boîtier |
+| Tour | Ryzen 5 1600, 16 Go, GTX 1660 Super 6 Go, disques 2 To « Stockage », 1 To « Sauvegarde » et 4 To libre | Windows 10 | Stockage et sauvegarde, éteinte par défaut, réveillée par le Pi (Wake-on-LAN) |
 
 ## Services (sur le Pi)
 - **Vaultwarden** : gestionnaire de mots de passe compatible Bitwarden
@@ -55,8 +56,10 @@ Chaque matin à 7 h 45, deux messages automatiques arrivent sur un serveur Disco
 
 ## Sauvegardes
 - Choix : sauvegardes versionnées sur un disque séparé (rsync avec instantanés datés + dumps cohérents des bases) plutôt qu'un RAID, qui recopie aussi les erreurs
-- Le premier disque de sauvegarde s'est révélé défaillant : **pas encore de sauvegarde automatique valide**, c'est le point faible actuel
-- En attendant : export chiffré du coffre de mots de passe hors du serveur, photos encore présentes sur les disques de la tour
+- Le premier disque de sauvegarde (4 To) s'est révélé défaillant et a été retiré
+- Disques de la tour réorganisés : un disque « Stockage » pour les données et un disque « Sauvegarde » qui en est la copie, vérifiée fichier par fichier
+- Export chiffré du coffre de mots de passe gardé hors du serveur
+- **En cours : la sauvegarde nocturne automatique des données du Pi**, qui n'est pas encore en place
 
 ## Problèmes résolus
 - Deux machines invisibles sur le VPN : connectées avec deux comptes différents
@@ -65,17 +68,17 @@ Chaque matin à 7 h 45, deux messages automatiques arrivent sur un serveur Disco
 - Migration de services vers le Pi : export des bases, transfert chiffré, SHA256, comparaison des comptages
 - IA dans 6 Go de VRAM (avant l'abandon de l'IA locale) : modèles 4-8 B, un seul chargé à la fois
 - Reverse proxy refusé par Home Assistant : déclarer le proxy de confiance
+- Wake-on-LAN qui ne réveillait pas la tour éteinte : désactiver l'ErP et autoriser le réveil par PCI-E dans le BIOS, installer le pilote réseau du constructeur (le pilote générique de Windows ne gère pas le réveil), activer le réveil par paquet magique et désactiver le démarrage rapide de Windows
 - Mots de passe d'admin perdus : réinitialisation sans perte de données, après sauvegarde des bases
 
 ## Ce que j'ai appris
-WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
+WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
 
 ## En cours
-- Brancher un disque de 2 To en USB sur le Pi, lancer et vérifier la première sauvegarde complète, puis activer la sauvegarde nocturne
+- Sauvegarde nocturne automatique : le Pi réveille la tour, la tour récupère les données du Pi par SSH avec rclone (en incrémental), les copie sur le disque « Sauvegarde », puis s'éteint
 - Activer la double authentification du gestionnaire de mots de passe
 
 ## Prévu
 - Après Noël : boîtier 4 baies USB sur le Pi (disque de données de 4 To + disque de 1 To récupéré) pour y remettre Jellyfin et Navidrome
-- Ensuite : vendre la tour
 - ACL Tailscale écrites à la main
 - Labo Kubernetes (k3s)
