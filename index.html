@@ -448,7 +448,7 @@
         <header class="section-head reveal">
           <p class="eyebrow"><span>04</span> Homelab</p>
           <h2 id="titre-homelab">Mon homelab</h2>
-          <p class="section-intro">Chez moi, j’ai monté un homelab sobre en énergie : tous mes services tournent en conteneurs Docker sur un Raspberry Pi 5 allumé 24 h/24. Il a remplacé une tour de récupération, aujourd’hui en retrait. Tout l’accès à distance passe par un VPN, sans aucun port ouvert sur la box.</p>
+          <p class="section-intro">Chez moi, j’ai monté un homelab sobre en énergie : tous mes services tournent en conteneurs Docker sur un Raspberry Pi 5 allumé 24 h/24. Une tour de récupération, éteinte la plupart du temps, sert de stockage et de sauvegarde : le Pi la réveille à distance (Wake-on-LAN). Tout l’accès à distance passe par un VPN, sans aucun port ouvert sur la box.</p>
         </header>
 
         <ul class="lab-stats reveal" aria-label="Le homelab en chiffres">
@@ -474,9 +474,9 @@
           </div>
           <div class="lab-link" aria-hidden="true"></div>
           <div class="lab-col">
-            <p class="lab-col-title">Serveur</p>
+            <p class="lab-col-title">Machines</p>
             <div class="lab-node"><strong>Raspberry Pi 5</strong><span>Allumé 24 h/24 : DNS, mots de passe, photos, calendrier, domotique, automatisations</span></div>
-            <div class="lab-node"><strong>Tour (en retrait)</strong><span>Services arrêtés, garde les disques de données</span></div>
+            <div class="lab-node"><strong>Tour</strong><span>Stockage et sauvegarde, réveillée par le Pi (Wake-on-LAN)</span></div>
           </div>
           <figcaption>Les appareils se joignent par le VPN, à la maison comme en 4G. Les services n’écoutent que sur la machine elle-même et Tailscale les publie en HTTPS.</figcaption>
         </figure>
@@ -499,13 +499,14 @@
             <div class="card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 6h6M9 10h6"/><circle cx="12" cy="17" r="1.5"/></svg>
             </div>
-            <p class="card-kicker">En retrait</p>
+            <p class="card-kicker">Stockage et sauvegarde</p>
             <h3>L’évolution</h3>
-            <p class="card-meta">Tour Ryzen 5 1600 · 16 Go · GTX 1660 Super · Windows 10, WSL2 et Docker</p>
+            <p class="card-meta">Tour Ryzen 5 1600 · 16 Go · disques « Stockage » 2 To et « Sauvegarde » 1 To · Windows 10</p>
             <ul class="lab-issues">
               <li><strong>Au départ.</strong> Une tour de récupération faisait tourner 14 conteneurs, dont une IA locale sur la carte graphique.</li>
               <li><strong>7 novembre 2026.</strong> Le Pi devient le serveur 24 h/24, la tour n’est plus réveillée que pour l’IA et les tâches lourdes.</li>
-              <li><strong>9 novembre 2026.</strong> J’abandonne l’IA locale et migre tout sur le Pi. Les services de la tour sont arrêtés, sans rien supprimer ; elle sera vendue une fois ses disques déplacés.</li>
+              <li><strong>9 novembre 2026.</strong> J’abandonne l’IA locale et migre tout sur le Pi. Les services de la tour sont arrêtés, sans rien supprimer.</li>
+              <li><strong>30 novembre 2026.</strong> Je garde finalement la tour pour le stockage et la sauvegarde. Docker, WSL et l’IA locale sont désinstallés (environ 76 Go libérés), elle reste éteinte et le Pi la rallume par Wake-on-LAN.</li>
             </ul>
           </article>
 
@@ -522,7 +523,7 @@
               <li>SSH par clé, mises à jour de sécurité automatiques</li>
               <li>Secrets dans des fichiers à accès restreint, jamais dans le code</li>
               <li>Inscriptions fermées sur le gestionnaire de mots de passe</li>
-              <li>Sauvegardes versionnées plutôt qu’un RAID</li>
+              <li>Sauvegardes versionnées plutôt qu’un RAID, copies vérifiées par SHA256</li>
             </ul>
           </article>
 
@@ -549,10 +550,11 @@
               <li><strong>Migration de services vers le Pi.</strong> Export des bases, transfert chiffré, vérification SHA256 et comparaison des comptages avant et après.</li>
               <li><strong>Faire tenir l’IA dans 6 Go de VRAM.</strong> Avant d’abandonner l’IA locale : modèles de 4 à 8 milliards de paramètres, un seul chargé à la fois, services secondaires éteints par défaut.</li>
               <li><strong>Reverse proxy refusé par Home Assistant.</strong> Il fallait déclarer le proxy comme source de confiance dans sa configuration.</li>
+              <li><strong>Wake-on-LAN qui ne réveillait pas la tour éteinte.</strong> Désactiver l’ErP et autoriser le réveil par PCI-E dans le BIOS, installer le pilote réseau du constructeur (le pilote générique ne gère pas le réveil), activer le paquet magique et couper le démarrage rapide de Windows.</li>
               <li><strong>Mots de passe d’administration perdus.</strong> Réinitialisation sans perte de données, après avoir sauvegardé les bases.</li>
             </ul>
             <ul class="chips chips-sm" aria-label="Compétences acquises">
-              <li>WSL2</li><li>Docker Compose</li><li>Tailscale et WireGuard</li><li>Reverse proxy et TLS</li><li>DNS filtrant et DoH</li><li>Pare-feu hôte</li><li>cloud-init</li><li>Dump PostgreSQL / SQLite</li><li>rsync</li><li>Diagnostic disque</li><li>Données ouvertes (JSON, RSS)</li><li>Webhooks Discord</li><li>Migration Windows/WSL vers ARM</li>
+              <li>WSL2</li><li>Docker Compose</li><li>Tailscale et WireGuard</li><li>Reverse proxy et TLS</li><li>DNS filtrant et DoH</li><li>Pare-feu hôte</li><li>cloud-init</li><li>Dump PostgreSQL / SQLite</li><li>rsync</li><li>Diagnostic disque</li><li>Données ouvertes (JSON, RSS)</li><li>Webhooks Discord</li><li>Migration Windows/WSL vers ARM</li><li>Wake-on-LAN</li><li>robocopy</li><li>Intégrité SHA256</li>
             </ul>
             <p class="lab-note">Et surtout : sans IA locale, un serveur basse consommation suffit largement.</p>
           </article>
@@ -561,10 +563,9 @@
             <p class="card-kicker">La suite</p>
             <h3>En cours et prévu</h3>
             <ul class="check-list lab-todo">
-              <li>Brancher un disque de 2 To en USB sur le Pi, vérifier une première sauvegarde complète, puis activer la sauvegarde nocturne : c’est le point faible actuel</li>
+              <li>Sauvegarde nocturne automatique : le Pi réveille la tour, qui récupère ses données par SSH avec rclone (en incrémental), les copie sur le disque « Sauvegarde » puis s’éteint. C’est le point faible actuel</li>
               <li>Activer la double authentification du gestionnaire de mots de passe</li>
               <li>Après Noël : un boîtier 4 baies USB sur le Pi pour les disques de données, et le retour de Jellyfin et Navidrome</li>
-              <li>Ensuite : vendre la tour</li>
               <li>Écrire mes propres règles d’accès (ACL) sur le VPN</li>
               <li>Un labo Kubernetes (k3s) pour apprendre</li>
             </ul>
