@@ -52,7 +52,9 @@ Chaque matin à 7 h 45, deux messages automatiques arrivent sur un serveur Disco
 - Pare-feu hôte, activé avec un retour arrière automatique
 - SSH par clé, mises à jour de sécurité automatiques
 - Secrets dans des fichiers à accès restreint, jamais dans le code
-- Inscriptions fermées sur le gestionnaire de mots de passe
+- Gestionnaire de mots de passe : inscriptions fermées et double authentification (TOTP) activée, code de récupération gardé hors ligne, testée sur mobile et navigateur
+- Expiration de clé désactivée pour le serveur dans Tailscale, pour qu'il ne se déconnecte jamais tout seul du VPN
+- Rotation des 4 webhooks Discord (alertes, événements, point politique, point actu) qui avaient été exposés en clair : nouveau webhook créé et posé là où il sert (variable secrète, fichier `.env`, tâche planifiée), ancien supprimé seulement après vérification, sans coupure
 
 ## Supervision
 Uptime Kuma surveille 10 cibles : le portail Homepage, Home Assistant, Immich, Vaultwarden, Radicale, n8n, l'interface d'AdGuard, la résolution DNS d'AdGuard (une vraie requête DNS, pas seulement la page web), mon site Hypixel Bazaar hébergé sur Netlify et un ping de la tour. Kuma tourne en réseau hôte, n'écoute qu'en local et n'est accessible que par Tailscale.
@@ -76,11 +78,10 @@ Uptime Kuma surveille 10 cibles : le portail Homepage, Home Assistant, Immich, V
 - Mots de passe d'admin perdus : réinitialisation sans perte de données, après sauvegarde des bases
 
 ## Ce que j'ai appris
-WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256, modes réseau de Docker (pont ou hôte) et supervision par sondes HTTP, DNS et ping. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
+WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256, modes réseau de Docker (pont ou hôte) et supervision par sondes HTTP, DNS et ping. Un webhook est un secret qui donne un droit d'écriture : on le change sans coupure en créant le nouveau avant de supprimer l'ancien. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
 
 ## En cours
 - Sauvegarde nocturne automatique : le Pi réveille la tour, la tour récupère les données du Pi par SSH avec rclone (en incrémental), les copie sur le disque « Sauvegarde », puis s'éteint
-- Activer la double authentification du gestionnaire de mots de passe
 
 ## Prévu
 - Après Noël : boîtier 4 baies USB sur le Pi (disque de données de 4 To + disque de 1 To récupéré) pour y remettre Jellyfin et Navidrome
