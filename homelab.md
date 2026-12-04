@@ -26,19 +26,21 @@ Homelab sobre en énergie : tous les services tournent sur un Raspberry Pi 5 all
 - **Vaultwarden** : gestionnaire de mots de passe compatible Bitwarden
 - **Radicale** : calendrier partagé (CalDAV)
 - **Immich** : photos, sauvegarde automatique des téléphones, reconnaissance de visages sur le processeur
-- **AdGuard Home** : DNS filtrant de tout le VPN, résolveur amont en DoH
-- **n8n** : automatisations
+- **AdGuard Home** : DNS filtrant de tout le VPN, résolveurs amont en DoH (Quad9 et Cloudflare)
+- **n8n** : automatisations, dont le résumé quotidien des mails
 - **Uptime Kuma** : supervision de disponibilité (10 sondes, voir « Supervision »)
 - **Home Assistant** : domotique
 - **Homepage** : portail d'accueil
 - **Point politique quotidien** : projet maison (voir plus bas), envoyé chaque matin sur Discord
 
 ## Projets maison : le récap du matin sur Discord
-Chaque matin à 7 h 45, deux messages automatiques arrivent sur un serveur Discord privé.
+Chaque matin, trois messages automatiques arrivent sur un serveur Discord privé : deux à 7 h 45, un à 8 h.
 
 **Point politique** : petit service en Python (sans dépendance), dans un conteneur Docker sur le Pi, sans aucun port ouvert. Chaque matin, il lit les données ouvertes officielles (scrutins de l'Assemblée nationale, scrutins et textes du Sénat, Panorama des lois de vie-publique) et envoie un résumé neutre sur un salon Discord : votes importants adoptés ou rejetés, détail par groupe politique masqué, et fichier joint avec le vote nominatif des députés et sénateurs. Mise en page pensée pour la lecture sur téléphone : titres courts, chiffres sur une ligne, détail des votes par groupe (pour, contre, abstention) masqué en spoiler, liens cliquables vers les textes. Anti-doublon par fichier d'état, tolérance aux pannes d'une source, 10 tests unitaires. Code source : [outils/point-politique](outils/point-politique/).
 
 **Point actu** : les 10 infos du jour en format court, rédigées par une tâche d'IA planifiée (recherche web et revues de presse) et postées sous forme de cartes (embeds Discord) via webhook.
+
+**Résumé des mails** (depuis le 4 décembre 2026) : à 8 h, n8n sur le Pi lit Gmail en lecture seule (OAuth Google limité au scope `gmail.readonly`, appel direct à l'API par un nœud HTTP Request) et poste l'expéditeur et l'objet des mails non lus des dernières 24 h, sans les onglets Promotions et Réseaux sociaux. Lecture seule par choix : rien ne peut être envoyé ni supprimé depuis l'automatisation.
 
 ## Réseau
 - Un seul réseau local derrière la box, pas de VLAN
@@ -75,10 +77,11 @@ Uptime Kuma surveille 10 cibles : le portail Homepage, Home Assistant, Immich, V
 - Reverse proxy refusé par Home Assistant : déclarer le proxy de confiance
 - Wake-on-LAN qui ne réveillait pas la tour éteinte : désactiver l'ErP et autoriser le réveil par PCI-E dans le BIOS, installer le pilote réseau du constructeur (le pilote générique de Windows ne gère pas le réveil), activer le réveil par paquet magique et désactiver le démarrage rapide de Windows
 - Uptime Kuma incapable de joindre les services par le VPN : le réseau pont de Docker ne voit pas l'interface Tailscale, passage du conteneur en réseau hôte en gardant l'écoute en local uniquement
+- Erreurs 403 intermittentes du résolveur DNS chiffré amont : ajout d'un second résolveur (Cloudflare) à côté de Quad9 dans AdGuard
 - Mots de passe d'admin perdus : réinitialisation sans perte de données, après sauvegarde des bases
 
 ## Ce que j'ai appris
-WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256, modes réseau de Docker (pont ou hôte) et supervision par sondes HTTP, DNS et ping. Un webhook est un secret qui donne un droit d'écriture : on le change sans coupure en créant le nouveau avant de supprimer l'ancien. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
+WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256, modes réseau de Docker (pont ou hôte) et supervision par sondes HTTP, DNS et ping. OAuth 2.0 avec le plus petit scope possible (principe du moindre privilège). Un webhook est un secret qui donne un droit d'écriture : on le change sans coupure en créant le nouveau avant de supprimer l'ancien. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
 
 ## En cours
 - Sauvegarde nocturne automatique : le Pi réveille la tour, la tour récupère les données du Pi par SSH avec rclone (en incrémental), les copie sur le disque « Sauvegarde », puis s'éteint
