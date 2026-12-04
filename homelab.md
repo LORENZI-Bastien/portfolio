@@ -5,7 +5,7 @@ Une tâche planifiée le relit chaque jour à 5 h et met à jour les deux si que
 
 **Règles :** rien de sensible ici (pas d'IP, de nom de domaine, de nom de machine, de compte, d'identifiant ni de nombre d'entrées). Ce fichier n'est pas servi par le site (`_redirects`).
 
-*Dernière mise à jour : 30 novembre 2026*
+*Dernière mise à jour : 4 décembre 2026*
 
 ## En bref
 Homelab sobre en énergie : tous les services tournent sur un Raspberry Pi 5 allumé 24 h/24, en conteneurs Docker. Une tour éteinte la plupart du temps sert de stockage et de sauvegarde, réveillée par le Pi via Wake-on-LAN. Accès à distance uniquement par Tailscale, aucun port ouvert sur la box, tous les services en HTTPS.
@@ -28,7 +28,7 @@ Homelab sobre en énergie : tous les services tournent sur un Raspberry Pi 5 all
 - **Immich** : photos, sauvegarde automatique des téléphones, reconnaissance de visages sur le processeur
 - **AdGuard Home** : DNS filtrant de tout le VPN, résolveur amont en DoH
 - **n8n** : automatisations
-- **Uptime Kuma** : supervision de disponibilité
+- **Uptime Kuma** : supervision de disponibilité (10 sondes, voir « Supervision »)
 - **Home Assistant** : domotique
 - **Homepage** : portail d'accueil
 - **Point politique quotidien** : projet maison (voir plus bas), envoyé chaque matin sur Discord
@@ -54,6 +54,9 @@ Chaque matin à 7 h 45, deux messages automatiques arrivent sur un serveur Disco
 - Secrets dans des fichiers à accès restreint, jamais dans le code
 - Inscriptions fermées sur le gestionnaire de mots de passe
 
+## Supervision
+Uptime Kuma surveille 10 cibles : le portail Homepage, Home Assistant, Immich, Vaultwarden, Radicale, n8n, l'interface d'AdGuard, la résolution DNS d'AdGuard (une vraie requête DNS, pas seulement la page web), mon site Hypixel Bazaar hébergé sur Netlify et un ping de la tour. Kuma tourne en réseau hôte, n'écoute qu'en local et n'est accessible que par Tailscale.
+
 ## Sauvegardes
 - Choix : sauvegardes versionnées sur un disque séparé (rsync avec instantanés datés + dumps cohérents des bases) plutôt qu'un RAID, qui recopie aussi les erreurs
 - Le premier disque de sauvegarde (4 To) s'est révélé défaillant et a été retiré
@@ -69,10 +72,11 @@ Chaque matin à 7 h 45, deux messages automatiques arrivent sur un serveur Disco
 - IA dans 6 Go de VRAM (avant l'abandon de l'IA locale) : modèles 4-8 B, un seul chargé à la fois
 - Reverse proxy refusé par Home Assistant : déclarer le proxy de confiance
 - Wake-on-LAN qui ne réveillait pas la tour éteinte : désactiver l'ErP et autoriser le réveil par PCI-E dans le BIOS, installer le pilote réseau du constructeur (le pilote générique de Windows ne gère pas le réveil), activer le réveil par paquet magique et désactiver le démarrage rapide de Windows
+- Uptime Kuma incapable de joindre les services par le VPN : le réseau pont de Docker ne voit pas l'interface Tailscale, passage du conteneur en réseau hôte en gardant l'écoute en local uniquement
 - Mots de passe d'admin perdus : réinitialisation sans perte de données, après sauvegarde des bases
 
 ## Ce que j'ai appris
-WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
+WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256, modes réseau de Docker (pont ou hôte) et supervision par sondes HTTP, DNS et ping. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
 
 ## En cours
 - Sauvegarde nocturne automatique : le Pi réveille la tour, la tour récupère les données du Pi par SSH avec rclone (en incrémental), les copie sur le disque « Sauvegarde », puis s'éteint
