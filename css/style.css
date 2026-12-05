@@ -458,7 +458,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .lab-bottom { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin-top: 20px; }
 .lab-issues { display: grid; gap: 14px; margin-top: 16px; color: var(--muted); }
 .lab-issues strong { color: var(--text); font-weight: 600; }
-.lab-issues code, .lab-todo code { font-size: .88em; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--text); }
+.lab-issues code, .lab-todo code, .lab-project code { font-size: .88em; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--text); }
 .lab-todo { margin-bottom: 0; margin-top: 16px; }
 .lab-todo li::before, [data-theme="light"] .lab-todo li::before { background: none; border: 2px solid var(--accent); }
 .lab-note { margin-top: 20px !important; padding-top: 16px; border-top: 1px solid var(--border); font-size: .88rem; }
