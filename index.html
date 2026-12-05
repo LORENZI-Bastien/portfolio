@@ -489,7 +489,7 @@
             <p class="card-kicker">Serveur unique</p>
             <h3>Le Raspberry Pi 5</h3>
             <p class="card-meta">8 Go · SSD NVMe 256 Go · Raspberry Pi OS et Docker</p>
-            <p>Il porte tous les services, allumé 24 h/24 pour une consommation minime. Installé automatiquement avec cloud-init, il sert aussi de DNS filtrant à tout le réseau privé.</p>
+            <p>Il porte tous les services, allumé 24 h/24 pour une consommation minime. Installé automatiquement avec cloud-init, il sert aussi de DNS filtrant à tout le réseau privé, avec deux résolveurs chiffrés en amont (Quad9 et Cloudflare). Uptime Kuma surveille 10 cibles : chaque service, une vraie requête DNS, un site hébergé sur Netlify et un ping de la tour.</p>
             <ul class="chips chips-sm">
               <li>Vaultwarden</li><li>Radicale (CalDAV)</li><li>Immich</li><li>AdGuard Home (DNS-over-HTTPS)</li><li>n8n</li><li>Uptime Kuma</li><li>Home Assistant</li><li>Homepage</li><li>Point politique quotidien</li>
             </ul>
@@ -522,7 +522,9 @@
               <li>Pare-feu hôte, activé avec un retour arrière automatique</li>
               <li>SSH par clé, mises à jour de sécurité automatiques</li>
               <li>Secrets dans des fichiers à accès restreint, jamais dans le code</li>
-              <li>Inscriptions fermées sur le gestionnaire de mots de passe</li>
+              <li>Gestionnaire de mots de passe : inscriptions fermées et double authentification (TOTP)</li>
+              <li>Serveur jamais déconnecté du VPN (expiration de clé désactivée)</li>
+              <li>Webhooks changés sans coupure : le nouveau est posé avant de supprimer l’ancien</li>
               <li>Sauvegardes versionnées plutôt qu’un RAID, copies vérifiées par SHA256</li>
             </ul>
           </article>
@@ -533,9 +535,10 @@
             </div>
             <p class="card-kicker">Projets maison</p>
             <h3>Le récap du matin sur Discord</h3>
-            <p class="card-meta">Chaque matin à 7 h 45 · deux messages automatiques sur un serveur Discord privé</p>
+            <p class="card-meta">Chaque matin · trois messages automatiques sur un serveur Discord privé, deux à 7 h 45 et un à 8 h</p>
             <p><strong>Point politique.</strong> Un petit service en Python sans dépendance, dans un conteneur Docker sur le Pi et sans aucun port ouvert, lit les données ouvertes officielles (scrutins de l’Assemblée nationale, scrutins et textes du Sénat, Panorama des lois de vie-publique) et publie un résumé neutre : votes importants adoptés ou rejetés, et fichier joint avec le vote nominatif des députés et sénateurs. Mise en page pensée pour le téléphone : titres courts, chiffres sur une ligne, détail par groupe (pour, contre, abstention) masqué en spoiler, liens cliquables vers les textes. Anti-doublon par fichier d’état, tolérance aux pannes d’une source et 10 tests unitaires. <a href="https://github.com/LORENZI-Bastien/portfolio/tree/main/outils/point-politique" target="_blank" rel="noopener">Voir le code</a></p>
             <p><strong>Point actu.</strong> Les 10 infos du jour en format court, rédigées par une tâche d’IA planifiée (recherche web et revues de presse) et postées en cartes Discord par webhook.</p>
+            <p><strong>Résumé des mails.</strong> À 8 h, n8n sur le Pi lit Gmail en lecture seule (OAuth limité au scope <code>gmail.readonly</code>) et poste l’expéditeur et l’objet des mails non lus des dernières 24 h, sans les onglets Promotions et Réseaux sociaux. Lecture seule par choix : rien ne peut être envoyé ni supprimé depuis l’automatisation.</p>
           </article>
         </div>
 
@@ -551,10 +554,12 @@
               <li><strong>Faire tenir l’IA dans 6 Go de VRAM.</strong> Avant d’abandonner l’IA locale : modèles de 4 à 8 milliards de paramètres, un seul chargé à la fois, services secondaires éteints par défaut.</li>
               <li><strong>Reverse proxy refusé par Home Assistant.</strong> Il fallait déclarer le proxy comme source de confiance dans sa configuration.</li>
               <li><strong>Wake-on-LAN qui ne réveillait pas la tour éteinte.</strong> Désactiver l’ErP et autoriser le réveil par PCI-E dans le BIOS, installer le pilote réseau du constructeur (le pilote générique ne gère pas le réveil), activer le paquet magique et couper le démarrage rapide de Windows.</li>
+              <li><strong>Uptime Kuma incapable de joindre les services par le VPN.</strong> Le réseau pont de Docker ne voit pas l’interface Tailscale : passage du conteneur en réseau hôte, en gardant l’écoute en local uniquement.</li>
+              <li><strong>Erreurs 403 intermittentes du DNS chiffré.</strong> Ajout d’un second résolveur amont (Cloudflare) à côté de Quad9 dans AdGuard.</li>
               <li><strong>Mots de passe d’administration perdus.</strong> Réinitialisation sans perte de données, après avoir sauvegardé les bases.</li>
             </ul>
             <ul class="chips chips-sm" aria-label="Compétences acquises">
-              <li>WSL2</li><li>Docker Compose</li><li>Tailscale et WireGuard</li><li>Reverse proxy et TLS</li><li>DNS filtrant et DoH</li><li>Pare-feu hôte</li><li>cloud-init</li><li>Dump PostgreSQL / SQLite</li><li>rsync</li><li>Diagnostic disque</li><li>Données ouvertes (JSON, RSS)</li><li>Webhooks Discord</li><li>Migration Windows/WSL vers ARM</li><li>Wake-on-LAN</li><li>robocopy</li><li>Intégrité SHA256</li>
+              <li>WSL2</li><li>Docker Compose</li><li>Tailscale et WireGuard</li><li>Reverse proxy et TLS</li><li>DNS filtrant et DoH</li><li>Pare-feu hôte</li><li>cloud-init</li><li>Dump PostgreSQL / SQLite</li><li>rsync</li><li>Diagnostic disque</li><li>Données ouvertes (JSON, RSS)</li><li>Webhooks Discord</li><li>Migration Windows/WSL vers ARM</li><li>Wake-on-LAN</li><li>robocopy</li><li>Intégrité SHA256</li><li>Réseau Docker (pont / hôte)</li><li>Supervision HTTP, DNS et ping</li><li>OAuth 2.0 et moindre privilège</li>
             </ul>
             <p class="lab-note">Et surtout : sans IA locale, un serveur basse consommation suffit largement.</p>
           </article>
@@ -564,7 +569,6 @@
             <h3>En cours et prévu</h3>
             <ul class="check-list lab-todo">
               <li>Sauvegarde nocturne automatique : le Pi réveille la tour, qui récupère ses données par SSH avec rclone (en incrémental), les copie sur le disque « Sauvegarde » puis s’éteint. C’est le point faible actuel</li>
-              <li>Activer la double authentification du gestionnaire de mots de passe</li>
               <li>Après Noël : un boîtier 4 baies USB sur le Pi pour les disques de données, et le retour de Jellyfin et Navidrome</li>
               <li>Écrire mes propres règles d’accès (ACL) sur le VPN</li>
               <li>Un labo Kubernetes (k3s) pour apprendre</li>
