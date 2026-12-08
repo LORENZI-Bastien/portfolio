@@ -5,7 +5,7 @@ Une tâche planifiée le relit chaque jour à 5 h et met à jour les deux si que
 
 **Règles :** rien de sensible ici (pas d'IP, de nom de domaine, de nom de machine, de compte, d'identifiant ni de nombre d'entrées). Ce fichier n'est pas servi par le site (`_redirects`).
 
-*Dernière mise à jour : 4 décembre 2026*
+*Dernière mise à jour : 8 décembre 2026*
 
 ## En bref
 Homelab sobre en énergie : tous les services tournent sur un Raspberry Pi 5 allumé 24 h/24, en conteneurs Docker. Une tour éteinte la plupart du temps sert de stockage et de sauvegarde, réveillée par le Pi via Wake-on-LAN. Accès à distance uniquement par Tailscale, aucun port ouvert sur la box, tous les services en HTTPS.
@@ -41,6 +41,11 @@ Chaque matin, trois messages automatiques arrivent sur un serveur Discord privé
 **Point actu** : les 10 infos du jour en format court, rédigées par une tâche d'IA planifiée (recherche web et revues de presse) et postées sous forme de cartes (embeds Discord) via webhook.
 
 **Résumé des mails** (depuis le 4 décembre 2026) : à 8 h, n8n sur le Pi lit Gmail en lecture seule (OAuth Google limité au scope `gmail.readonly`, appel direct à l'API par un nœud HTTP Request) et poste l'expéditeur et l'objet des mails non lus des dernières 24 h, sans les onglets Promotions et Réseaux sociaux. Lecture seule par choix : rien ne peut être envoyé ni supprimé depuis l'automatisation.
+
+## Projet lié : site Hypixel Bazaar
+Site et fonctions serverless sur Netlify (hors homelab) qui suivent les prix du Bazaar d'Hypixel SkyBlock avec l'API publique officielle, sans aucune clé ni automatisation du jeu. Des fonctions planifiées toutes les 15 minutes envoient sur Discord les alertes de baisse de prix et les rappels d'événements.
+- **8 décembre 2026 :** l'onglet Profil (lecture du profil joueur et tableau des accessoires) a été retiré. Hypixel a refusé la clé d'API personnelle, et la clé de développement expire tous les 3 jours, ce qui n'est pas tenable pour un service.
+- Les fonctions planifiées sont passées de 5 à 15 minutes pour rester dans le quota gratuit de Netlify, dont les crédits du mois avaient été épuisés début décembre.
 
 ## Réseau
 - Un seul réseau local derrière la box, pas de VLAN
@@ -78,10 +83,11 @@ Uptime Kuma surveille 10 cibles : le portail Homepage, Home Assistant, Immich, V
 - Wake-on-LAN qui ne réveillait pas la tour éteinte : désactiver l'ErP et autoriser le réveil par PCI-E dans le BIOS, installer le pilote réseau du constructeur (le pilote générique de Windows ne gère pas le réveil), activer le réveil par paquet magique et désactiver le démarrage rapide de Windows
 - Uptime Kuma incapable de joindre les services par le VPN : le réseau pont de Docker ne voit pas l'interface Tailscale, passage du conteneur en réseau hôte en gardant l'écoute en local uniquement
 - Erreurs 403 intermittentes du résolveur DNS chiffré amont : ajout d'un second résolveur (Cloudflare) à côté de Quad9 dans AdGuard
+- Crédits mensuels Netlify épuisés : les fonctions planifiées toutes les 5 minutes consommaient trop, passage à 15 minutes
 - Mots de passe d'admin perdus : réinitialisation sans perte de données, après sauvegarde des bases
 
 ## Ce que j'ai appris
-WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256, modes réseau de Docker (pont ou hôte) et supervision par sondes HTTP, DNS et ping. OAuth 2.0 avec le plus petit scope possible (principe du moindre privilège). Un webhook est un secret qui donne un droit d'écriture : on le change sans coupure en créant le nouveau avant de supprimer l'ancien. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
+WSL2, Docker Compose (volumes, bind mounts, profils, limites mémoire), Tailscale et WireGuard, reverse proxy et TLS, DNS filtrant et DoH, pare-feu hôte, SSH par clé, cloud-init, dump et restauration PostgreSQL / SQLite, rsync, diagnostic d'un disque qui lâche (journaux système, ne jamais réparer en écriture un disque mourant), migration vérifiée de services Docker d'une machine Windows/WSL vers un serveur ARM, lecture de vraies données ouvertes (JSON, RSS, HTML, gzip non annoncé), envoi de fichiers en multipart vers Discord. Wake-on-LAN (état S5, option ErP, paquet magique UDP en broadcast), copie miroir avec robocopy (et ses attributs cachés créés depuis une racine de disque), vérification d'intégrité par SHA256, modes réseau de Docker (pont ou hôte) et supervision par sondes HTTP, DNS et ping. OAuth 2.0 avec le plus petit scope possible (principe du moindre privilège). Le plan gratuit de Netlify fonctionne désormais par crédits, et une tâche planifiée trop fréquente suffit à les épuiser. Un webhook est un secret qui donne un droit d'écriture : on le change sans coupure en créant le nouveau avant de supprimer l'ancien. Et surtout : sans IA locale, un serveur basse consommation suffit largement.
 
 ## En cours
 - Sauvegarde nocturne automatique : le Pi réveille la tour, la tour récupère les données du Pi par SSH avec rclone (en incrémental), les copie sur le disque « Sauvegarde », puis s'éteint
