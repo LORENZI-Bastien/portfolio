@@ -483,3 +483,5 @@ ul { margin: 0; padding: 0; list-style: none; }
 .more-link { margin-top: 28px; text-align: center; }
 .lab-summary { margin-top: 20px; }
 .lab-summary .chips { margin: 12px 0 16px; }
+.section-compact { padding-block: 56px 24px; }
+.section-compact .section-head { margin-bottom: 12px; }
