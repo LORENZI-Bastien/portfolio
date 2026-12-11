@@ -285,7 +285,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .filter:hover { color: var(--text); border-color: var(--accent); }
 .filter.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
-.projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .project.is-hidden { display: none; }
 .project-card { display: flex; flex-direction: column; }
 .project-card:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); transform: translateY(-3px); }
@@ -478,3 +478,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 600px) {
   .lab-grid { grid-template-columns: 1fr; }
 }
+
+/* Version allégée : lien vers toutes les SAÉ et résumé du homelab */
+.more-link { margin-top: 28px; text-align: center; }
+.lab-summary { margin-top: 20px; }
+.lab-summary .chips { margin: 12px 0 16px; }
